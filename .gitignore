@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/TestResults/
+**/coverage/
+.vs/
+.idea/
+*.user
+*.suo
+.env
+.env.*
+*.pfx
+*.pem
+*.key
+secrets.json
+appsettings.Local.json
