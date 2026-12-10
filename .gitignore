@@ -13,3 +13,15 @@
 *.key
 secrets.json
 appsettings.Local.json
+
+## Secrets / local state (never commit)
+!.env.example
+appsettings.*.local.json
+*.tfstate
+*.tfstate.*
+*.db
+*.db-shm
+*.db-wal
+TestResults/
+[Bb]in/
+[Oo]bj/

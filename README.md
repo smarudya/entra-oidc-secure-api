@@ -28,6 +28,14 @@ sequenceDiagram
     end
 ```
 
+## Architecture and security posture
+
+- Architecture (context, pipeline, trust boundaries, lab vs production): [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- **Dev issuer vs Entra issuer, JWKS discovery, key rotation, common misconfigurations, threat table:** [`docs/JWKS_AND_ISSUERS.md`](docs/JWKS_AND_ISSUERS.md)
+- HTTP hardening: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, CSP, HSTS (outside Development), `Cache-Control: no-store` on `/api/orders`
+- Errors: RFC 7807 problem details, including empty `401`/`403` challenges; token-validation details are never returned
+- `X-Correlation-ID` accepted (validated) or generated, echoed and added to the log scope
+
 ## Run locally (PowerShell, .NET 8 SDK)
 
 From the repository root, mint two short-lived developer tokens in terminal A:
@@ -79,6 +87,28 @@ The authority identifies the tenant; the audience must match the access token's 
 dotnet test Orders.sln --configuration Release
 ```
 
-Tests send signed tokens through the real ASP.NET Core bearer middleware. They cover anonymous access, `401` versus `403`, scope boundaries, order creation and validation, and rejection of the wrong issuer, audience, signature or an expired token. An offline RSA test supplies issuer metadata in memory to check the Entra configuration path; it does **not** test live discovery, tenant consent or sign-in. GitHub Actions restores, builds and tests on .NET 8.
+Tests send signed tokens through the real ASP.NET Core bearer middleware. They cover anonymous access, `401` versus `403`, scope boundaries, order creation and validation, and rejection of the wrong issuer, audience, signature or an expired token, plus security headers, `no-store` caching, problem-details challenges and correlation-id echo. An offline RSA test supplies issuer metadata in memory to check the Entra configuration path; it does **not** test live discovery, tenant consent or sign-in. GitHub Actions restores, builds and tests on .NET 8.
 
 This lab demonstrates enterprise identity integration and least-privilege API design. It does not claim a production deployment, durable storage, per-customer order isolation or a compliance certification.
+
+## Portfolio map
+
+This repo is one of ten **portfolio labs for senior cloud / platform roles** (.NET 8, Azure, platform engineering).
+Each lab is deliberately scoped and lists its limits; none claims to be a production system.
+
+| Pack | Repo | Focus |
+|---|---|---|
+| Cloud engineering | [azure-orders-microservice](https://github.com/smarudya/azure-orders-microservice) | Orders API, transactional outbox, Service Bus, problem details |
+| Cloud engineering | [dotnet-aci-k8s-lab](https://github.com/smarudya/dotnet-aci-k8s-lab) | Hardened container, Kubernetes probes, HPA, PDB, network policy |
+| Cloud engineering | [iac-azure-bicep-terraform](https://github.com/smarudya/iac-azure-bicep-terraform) | Bicep + Terraform, naming and cost-tag conventions, mock-provider tests |
+| Cloud engineering | [cloud-observability-demo](https://github.com/smarudya/cloud-observability-demo) | OpenTelemetry, KQL, SLIs/SLOs, burn-rate alerts, incident runbook |
+| Cloud engineering | [ai-assist-api-azure](https://github.com/smarudya/ai-assist-api-azure) | Azure OpenAI assist API, per-client rate limits, request size limits |
+| Institutional | [entra-oidc-secure-api](https://github.com/smarudya/entra-oidc-secure-api) | Entra ID / OIDC resource server, exact-scope policies, JWKS |
+| Institutional | [multi-tenant-saas-dotnet](https://github.com/smarudya/multi-tenant-saas-dotnet) | Tenant isolation, per-tenant quotas and rate limits |
+| Institutional | [event-payments-saga](https://github.com/smarudya/event-payments-saga) | Idempotent payments, saga + compensation, outbox, audit |
+| Institutional | [gdpr-data-residency-lab](https://github.com/smarudya/gdpr-data-residency-lab) | Fail-closed data residency, PII log redaction |
+| Institutional | [platform-golden-path](https://github.com/smarudya/platform-golden-path) | Service template, shared HTTP baseline (ADR-0002), CODEOWNERS |
+
+Every ASP.NET Core API in the portfolio follows the same HTTP baseline: `X-Correlation-ID`, security headers,
+RFC 7807 problem details and `/health` + `/ready` probes
+([ADR-0002](https://github.com/smarudya/platform-golden-path/blob/main/docs/adr/0002-service-baseline.md)).
